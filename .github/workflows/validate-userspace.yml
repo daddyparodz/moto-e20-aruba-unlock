@@ -1,0 +1,39 @@
+name: Validate userspace archive dependency
+on:
+  push:
+    branches:
+      - main
+      - dependabot/cargo/source/kernelsu-v0.9.5/userspace/ksud/zip-2.3.0
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: userspace-validate-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.actor == github.repository_owner && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.id == github.repository_id)
+    runs-on: [self-hosted, Linux, X64]
+    container: rust:1.77.2-bookworm
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: source/kernelsu-v0.9.5/userspace/ksud
+    env:
+      CARGO_BUILD_JOBS: '2'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Install native compile prerequisites
+        working-directory: .
+        run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends libclang-dev liblzma-dev pkg-config
+      - name: Check complete daemon source with locked dependencies
+        run: cargo check --locked
+      - name: Test archive round trips without device operations
+        run: cargo test --locked --test zip_archive
