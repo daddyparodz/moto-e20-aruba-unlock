@@ -1,9 +1,10 @@
-name: Validate userspace archive dependency
+name: Validate userspace dependencies
 on:
   push:
     branches:
       - main
       - dependabot/cargo/source/kernelsu-v0.9.5/userspace/ksud/zip-2.3.0
+      - dependabot/cargo/source/kernelsu-v0.9.5/userspace/ksud/tokio-1.55.0
   pull_request:
     branches: [main]
 permissions:
@@ -15,7 +16,7 @@ jobs:
   verify:
     if: github.actor == github.repository_owner && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.id == github.repository_id)
     runs-on: [self-hosted, Linux, X64]
-    container: rust:1.77.2-bookworm
+    container: rust:1.88.0-bookworm
     timeout-minutes: 20
     defaults:
       run:

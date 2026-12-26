@@ -43,3 +43,15 @@ Final retained identities:
 The modified source and a Windows build helper are retained under [`source/`](../source/README.md).
 
 A differently signed manager requires a newly paired kernel. Never commit a private signing key.
+
+## Maintained userspace source
+
+The maintained `userspace/ksud` source requires Rust 1.88.0 (pinned in its
+`rust-toolchain.toml`). This is the minimum required by the patched ZIP and time
+dependencies; Tokio 1.55 requires Rust 1.85. Use `cargo check --locked` and
+`cargo test --locked --test zip_archive` from that directory for host validation.
+Temporary directories use `tempfile` rather than the unmaintained `tempdir`
+cleanup dependency. Archive reads use the maintained `zip` API directly.
+
+These source checks do not replace the retained, hardware-tested daemon or
+manager and do not qualify a new Android build or any device operation.
