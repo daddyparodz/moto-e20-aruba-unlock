@@ -22,7 +22,7 @@ use std::{
     process::{Command, Stdio},
     str::FromStr,
 };
-use zip_extensions::zip_extract_file_to_memory;
+
 
 #[cfg(unix)]
 use std::os::unix::{fs::MetadataExt, prelude::PermissionsExt, process::CommandExt};
@@ -317,10 +317,10 @@ fn _install_module(zip: &str) -> Result<()> {
 
     // read the module_id from zip, if faild if will return early.
     let mut buffer: Vec<u8> = Vec::new();
-    let entry_path = PathBuf::from_str("module.prop")?;
     let zip_path = PathBuf::from_str(zip)?;
     let zip_path = zip_path.canonicalize()?;
-    zip_extract_file_to_memory(&zip_path, &entry_path, &mut buffer)?;
+    let mut archive = zip::ZipArchive::new(File::open(&zip_path)?)?;
+    std::io::Read::read_to_end(&mut archive.by_name("module.prop")?, &mut buffer)?;
 
     let mut module_prop = HashMap::new();
     PropertiesIter::new_with_encoding(Cursor::new(buffer), encoding_rs::UTF_8).read_into(
